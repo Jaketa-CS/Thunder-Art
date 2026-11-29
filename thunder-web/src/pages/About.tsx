@@ -39,14 +39,10 @@ const About = () => {
           </div>
 
           <div className="leading-relaxed text-(--color-text-secondary)">
-            <p className="mb-6 text-lg">
+            <p className="text-lg">
               Hi, I'm Thunder (also known as Zevoloz)! I'm a Fennec/Bird hybrid
               based out of Colorado, and I specialize in digital art and
               animation.
-            </p>
-            <p>
-              Whether you're looking for commission work or just want to chat
-              about art and stuff, feel free to reach out! :P
             </p>
           </div>
 
