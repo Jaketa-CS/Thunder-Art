@@ -5,79 +5,24 @@ const Footer = () => {
 
   return (
     <footer className="relative z-10 mt-auto pt-12 md:pt-16">
-      {/* Simple Layered Light Snowy Mountains SVG */}
+      {/* Temporary open-source CC0-1.0 divider (pyramids-opacity.svg from andraswebcode/shape-dividers)
+          Swap this block with your own custom artwork when ready. */}
       <div
         aria-hidden="true"
         className="pointer-events-none relative -mb-px w-full overflow-hidden leading-none select-none"
       >
         <svg
-          viewBox="0 0 1440 160"
-          fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1200 600"
           preserveAspectRatio="none"
-          className="block h-20 w-full sm:h-28 md:h-36"
+          fill="currentColor"
+          className="block h-20 w-full text-[#f0f6fc] sm:h-28 md:h-36"
         >
-          <defs>
-            {/* Distant ridge fades smoothly toward midground */}
-            <linearGradient
-              id="mtn-far"
-              x1="0"
-              y1="20"
-              x2="0"
-              y2="150"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#b8d0eb" />
-              <stop offset="100%" stopColor="#dce9f7" />
-            </linearGradient>
-            {/* Midground ridge fades smoothly into foreground snow */}
-            <linearGradient
-              id="mtn-mid"
-              x1="0"
-              y1="35"
-              x2="0"
-              y2="155"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#d3e4f6" />
-              <stop offset="85%" stopColor="#eaf3fb" />
-              <stop offset="100%" stopColor="#f0f6fc" />
-            </linearGradient>
-            {/* Shadow facets fade completely into #f0f6fc before the bottom edge, so there is zero seam */}
-            <linearGradient
-              id="mtn-shadow"
-              x1="0"
-              y1="50"
-              x2="0"
-              y2="152"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#dce9f6" />
-              <stop offset="75%" stopColor="#eaf2fa" />
-              <stop offset="100%" stopColor="#f0f6fc" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* Distant icy ridge */}
-          <polygon
-            points="0,160 0,95 160,34 330,100 520,20 720,94 930,26 1140,96 1310,38 1440,86 1440,160"
-            fill="url(#mtn-far)"
+          <path
+            d="M1150,600L700,180,520,360,380,230,0,600Z"
+            className="opacity-50"
           />
-          {/* Midground glacial peaks */}
-          <polygon
-            points="0,160 0,110 110,64 260,114 430,40 620,112 820,36 1020,110 1210,48 1360,102 1440,74 1440,160"
-            fill="url(#mtn-mid)"
-          />
-          {/* Foreground bright snow peaks seamlessly matching the #f0f6fc footer top */}
-          <polygon
-            points="0,160 0,120 190,58 370,122 570,50 760,124 960,54 1150,120 1320,68 1440,112 1440,160"
-            fill="#f0f6fc"
-          />
-          {/* Soft snow-shadow facets that taper and fade to 0 opacity before the base */}
-          <polygon points="190,58 295,152 185,152" fill="url(#mtn-shadow)" />
-          <polygon points="570,50 690,152 560,152" fill="url(#mtn-shadow)" />
-          <polygon points="960,54 1080,152 950,152" fill="url(#mtn-shadow)" />
-          <polygon points="1320,68 1420,152 1310,152" fill="url(#mtn-shadow)" />
+          <path d="M0,0L0,600,1200,600,1200,0,820,520,480,185,300,360,0,0Z" />
         </svg>
       </div>
 
