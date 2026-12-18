@@ -42,13 +42,7 @@ const Navbar = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ease-in-out ${
-        isScrolled
-          ? 'border-[#3b4261]/60 bg-gradient-to-r from-[#181b29]/90 via-[#232a48]/90 to-[#332f50]/90 shadow-[0_4px_24px_rgba(0,0,0,0.7)] backdrop-blur-md'
-          : 'border-[#3b4261] bg-gradient-to-r from-[#181b29] via-[#232a48] to-[#332f50] shadow-[0_4px_20px_rgba(0,0,0,0.5)]'
-      }`}
-    >
+    <header className="sticky top-0 z-40 w-full border-b border-(--color-border) bg-(--color-bg-header)">
       <nav
         className={`mx-auto flex w-full max-w-[1400px] items-center justify-between px-2.5 transition-all duration-300 ease-in-out min-[390px]:px-3.5 sm:px-6 md:px-8 ${
           isScrolled ? 'h-[68px] md:h-[80px]' : 'h-20 md:h-24'
