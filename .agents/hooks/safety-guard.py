@@ -19,6 +19,11 @@ from typing import Callable
 
 END_OF_OPTIONS = "--"
 
+READ_TOOLS = {
+    "read_file",
+    "view_file",
+}
+
 FILE_TOOLS = {
     "write_file",
     "edit_file",
@@ -315,6 +320,13 @@ def _check_git_branch(sub_args: list[str]) -> dict[str, str] | None:
     return None
 
 
+def _check_git_stash(sub_args: list[str]) -> dict[str, str] | None:
+    action = next((a for a in sub_args if not a.startswith("-")), "")
+    if action in ("drop", "clear"):
+        return _force_ask(f"Confirm discarding stashed changes (`git stash {action}`).")
+    return None
+
+
 GIT_CHECKERS: dict[str, Callable[[list[str]], dict[str, str] | None]] = {
     "push": _check_git_push,
     "reset": _check_git_reset,
@@ -322,6 +334,7 @@ GIT_CHECKERS: dict[str, Callable[[list[str]], dict[str, str] | None]] = {
     "checkout": _check_git_checkout,
     "restore": _check_git_restore,
     "branch": _check_git_branch,
+    "stash": _check_git_stash,
 }
 
 
@@ -343,6 +356,20 @@ def _check_chmod(args: list[str]) -> dict[str, str] | None:
     return None
 
 
+def _check_gh(args: list[str]) -> dict[str, str] | None:
+    pos = [a for a in args if not a.startswith("-")]
+    if pos[:2] == ["pr", "merge"]:
+        return _force_ask("Confirm merging a pull request (`gh pr merge`).")
+    return None
+
+
+def _check_npm(args: list[str]) -> dict[str, str] | None:
+    action = next((a for a in args if not a.startswith("-")), "")
+    if action == "publish":
+        return _force_ask("Confirm publishing a package (`npm publish`).")
+    return None
+
+
 def _check_segment(exe: str, args: list[str]) -> dict[str, str] | None:
     if exe == "mkfs" or exe.startswith("mkfs."):
         return _deny(f"Blocked filesystem format command (`{exe}`).")
@@ -352,6 +379,10 @@ def _check_segment(exe: str, args: list[str]) -> dict[str, str] | None:
         return check_rm(args)
     if exe == "git":
         return check_git(args)
+    if exe == "gh":
+        return _check_gh(args)
+    if exe == "npm":
+        return _check_npm(args)
     if exe == "chmod":
         return _check_chmod(args)
     return None
@@ -390,19 +421,50 @@ def check_command(cmd: str) -> dict[str, str] | None:
     return _evaluate_command_segments(cmd)
 
 
-def check_file_path(path: str) -> dict[str, str] | None:
+def _sensitive_reason(norm: str, base: str, path: str) -> str | None:
+    if (base == ".env" or base.startswith(".env.")) and base not in ALLOWED_ENV_NAMES:
+        return f"sensitive environment file `{base}`"
+    if "/.ssh/" in norm or norm.endswith("/.ssh"):
+        return f"SSH configuration/key file `{path}`"
+    if norm.endswith(SENSITIVE_PATH_SUFFIXES):
+        return f"sensitive credential/key file `{path}`"
+    return None
+
+
+def _is_hook_config_path(norm: str) -> bool:
+    return (
+        "/.agents/hooks/" in norm
+        or norm.startswith(".agents/hooks/")
+        or norm.endswith("/.agents/hooks.json")
+        or norm == ".agents/hooks.json"
+    )
+
+
+def check_file_path(path: str, is_read: bool = False) -> dict[str, str] | None:
     if not path or not isinstance(path, str):
         return None
 
     norm = os.path.normpath(path.replace("\\", "/")).replace("\\", "/")
     base = os.path.basename(norm)
+    sensitive = _sensitive_reason(norm, base, path)
+    if sensitive:
+        if is_read:
+            return _deny(f"Blocked reading {sensitive} so secrets do not enter the transcript.")
+        return _force_ask(f"Confirm modifying {sensitive}.")
 
-    if (base == ".env" or base.startswith(".env.")) and base not in ALLOWED_ENV_NAMES:
-        return _force_ask(f"Confirm modifying sensitive environment file `{base}`.")
-    if "/.ssh/" in norm or norm.endswith("/.ssh"):
-        return _force_ask(f"Confirm modifying SSH configuration/key file `{path}`.")
-    if norm.endswith(SENSITIVE_PATH_SUFFIXES):
-        return _force_ask(f"Confirm modifying sensitive credential/key file `{path}`.")
+    if not is_read and _is_hook_config_path(norm):
+        return _force_ask("Confirm modifying agent safety hook configuration/script.")
+    return None
+
+
+def _evaluate_tool_call(name: str, args: dict) -> dict[str, str] | None:
+    if name == "run_command":
+        return check_command(args.get("CommandLine") or args.get("command") or "")
+    path = args.get("Path") or args.get("TargetFile") or args.get("path") or ""
+    if name in READ_TOOLS:
+        return check_file_path(path, is_read=True)
+    if name in FILE_TOOLS:
+        return check_file_path(path, is_read=False)
     return None
 
 
@@ -422,20 +484,12 @@ def main() -> None:
         print("{}")
         return
 
-    name = tool_call.get("name", "")
     args = tool_call.get("args") or {}
     if not isinstance(args, dict):
         print("{}")
         return
 
-    verdict: dict[str, str] | None = None
-    if name == "run_command":
-        verdict = check_command(args.get("CommandLine") or args.get("command") or "")
-    elif name in FILE_TOOLS:
-        verdict = check_file_path(
-            args.get("Path") or args.get("TargetFile") or args.get("path") or ""
-        )
-
+    verdict = _evaluate_tool_call(tool_call.get("name", ""), args)
     print(json.dumps(verdict if verdict else {}))
 
 
